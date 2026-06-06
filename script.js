@@ -133,7 +133,7 @@
 
   function boot() {
     print("Sachin Yadav terminal portfolio");
-    print("Type 'help' for commands. Try: ls, cat about.txt, grep Linux skills.txt, projects, contact");
+    print("Type 'help' for commands. Try: ls, cat about.txt, cd projects, contact ");
     print("");
   }
 
