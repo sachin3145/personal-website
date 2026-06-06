@@ -1,76 +1,117 @@
-/* Reset & base */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: monospace;
+:root {
+  --bg: #000;
+  --fg: #19ff6a;
+  --dim: #0fa847;
+  --muted: #087a31;
+  --error: #ff4d4d;
+  --link: #65ff9b;
+  --selection: #174f29;
 }
 
-html, body {
-  height: 100%;
-  overflow: hidden; /* kill page scroll */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
 }
 
 body {
-  background: #000;
-  color: #00ff88;
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.55 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 }
 
-/* Terminal container */
-.terminal {
-  height: 100%;
-  padding: 20px;
-  overflow-y: auto;
-
-  /* canonical text metrics */
-  font-size: 16px;
-  line-height: 1.4;
-
-  scrollbar-width: none; /* Firefox */
+::selection {
+  background: var(--selection);
+  color: #d8ffe3;
 }
 
-/* Hide scrollbar (Chrome/Safari/Edge) */
-.terminal::-webkit-scrollbar {
-  width: 0;
-  height: 0;
+#terminal {
+  min-height: 100vh;
+  padding: clamp(14px, 2.5vw, 28px);
+  cursor: text;
 }
 
 #output {
+  max-width: 1120px;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
-/* Input line */
-.input-line {
-  display: flex;
-  margin-top: 8px;
-  padding-bottom: 10px; /* breathing room */
+.line {
+  margin: 0 0 3px;
 }
 
-.prompt {
-  margin-right: 8px;
-  font-size: inherit;
-  line-height: inherit;
+.line.command {
+  color: #d8ffe3;
 }
 
-input {
-  background: transparent;
-  border: none;
-  outline: none;
-  color: inherit;
-  width: 100%;
+.line.error {
+  color: var(--error);
+}
 
-  font-size: inherit;
-  line-height: inherit;
+.dim {
+  color: var(--dim);
+}
 
-  padding: 0;
-  margin: 0;
+.muted {
+  color: var(--muted);
 }
 
 a {
-  color: inherit;          /* no blue/purple */
+  color: var(--link);
   text-decoration: underline;
-  background: none;
-  border: none;
+  text-underline-offset: 2px;
+}
+
+#prompt {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35ch;
+  max-width: 1120px;
+  margin-top: 6px;
+}
+
+.prompt-user,
+.prompt-path {
+  flex: 0 0 auto;
+}
+
+.prompt-user {
+  color: #d8ffe3;
+}
+
+.prompt-path {
+  color: var(--dim);
+}
+
+#command {
+  flex: 1 1 auto;
+  min-width: 8ch;
+  border: 0;
+  outline: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--fg);
+  caret-color: var(--fg);
   font: inherit;
 }
 
+noscript {
+  display: block;
+  padding: 24px;
+  color: var(--fg);
+}
+
+@media (max-width: 560px) {
+  body {
+    font-size: 13px;
+  }
+
+  #terminal {
+    padding: 12px;
+  }
+}

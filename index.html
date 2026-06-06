@@ -1,28 +1,30 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8" />
-<title>Sachin Yadav | Terminal Portfolio</title>
-<link rel="stylesheet" href="style.css" />
-</head>
-<body>
-<div class="terminal">
-<div id="output"></div>
-
-<div class="input-line">
-<span class="prompt">sachin@linux:~$</span>
-<input
-id="commandInput"
-autofocus
-autocapitalize="off"
-autocomplete="off"
-autocorrect="off"
-spellcheck="false"
-/>
-</div>
-</div>
-
-<script src="script.js"></script>
-</body>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sachin Yadav | Terminal</title>
+    <meta
+      name="description"
+      content="Terminal-style personal website for Sachin Yadav, systems software engineer focused on Linux, C++, networking, and reliability."
+    >
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main id="terminal" aria-label="Terminal portfolio">
+      <section id="output" aria-live="polite"></section>
+      <form id="prompt" autocomplete="off" spellcheck="false">
+        <span class="prompt-user">sachin@portfolio</span><span class="prompt-path">:~</span><span>$</span>
+        <input
+          id="command"
+          aria-label="Terminal command input"
+          autofocus
+          inputmode="text"
+          autocapitalize="none"
+        >
+      </form>
+    </main>
+    <noscript>This terminal portfolio needs JavaScript enabled.</noscript>
+    <script src="script.js"></script>
+  </body>
 </html>
-

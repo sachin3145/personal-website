@@ -1,339 +1,521 @@
-const terminal = document.querySelector(".terminal");
-const output = document.getElementById("output");
-const input = document.getElementById("commandInput");
+(function () {
+  "use strict";
 
-/* ================= OUTPUT ================= */
+  const output = document.querySelector("#output");
+  const input = document.querySelector("#command");
+  const terminal = document.querySelector("#terminal");
 
-function blankLine() {
-    const div = document.createElement("div");
-    div.innerHTML = "&nbsp;";   // safe here
-    div.style.marginBottom = "6px";
-    output.appendChild(div);
-}
+  const files = {
+    "/home/sachin/about.txt": [
+      "Sachin Yadav",
+      "",
+      "Systems Software Engineer focused on Linux, C++, networking, and reliability.",
+      "",
+      "Currently building Linux-based embedded networking software for carrier-grade telecom",
+      "products at Tejas Networks. Interests include systems programming, operating systems,",
+      "networking, performance engineering, and distributed systems.",
+    ].join("\n"),
+    "/home/sachin/core.txt": [
+      "Systems Programming",
+      "Linux Internals",
+      "Embedded Linux",
+      "Networking",
+      "Distributed Systems",
+      "Performance Optimization",
+      "Reliability Engineering",
+      "System-Level Debugging",
+    ].join("\n"),
+    "/home/sachin/skills.txt": [
+      "Systems & Operating Systems",
+      "  C, C++, Python, Embedded Linux, Linux System Programming",
+      "  Processes, Threads, Signals, IPC, Sockets, Daemons, systemd",
+      "",
+      "Debugging & Reliability",
+      "  gdb, Core Dump Analysis, System Logging, Performance Debugging",
+      "  Memory Analysis, Root Cause Analysis",
+      "",
+      "Infrastructure & Tooling",
+      "  GNU Make, Git, Bash, Linux CLI, Docker, Docker Compose",
+      "  GitHub Actions, Nginx",
+      "",
+      "Networking",
+      "  TCP/IP, Socket Programming, Telecom Access Networks (GPON)",
+    ].join("\n"),
+    "/home/sachin/experience.txt": [
+      "Research & Development Engineer - Tejas Networks",
+      "July 2025 - Present | Gurugram, India",
+      "  - Design and develop system-level C/C++ components for Linux-based embedded networking software.",
+      "  - Contribute to carrier-grade distributed systems across telecom product platforms.",
+      "  - Investigate production field issues using gdb, Linux logs, and system debugging tools.",
+      "  - Fixed critical concurrency-related defects impacting system stability.",
+      "  - Improved observability through structured event logging.",
+      "",
+      "Research & Development Engineer Intern - Tejas Networks",
+      "Jan 2025 - July 2025 | Bengaluru, India",
+      "  - Worked on Linux-based telecom access network software with a 15-engineer team.",
+      "  - Automated 20+ network validation workflows using Python and internal frameworks.",
+      "  - Improved test coverage across weekly releases and 7 hardware platforms.",
+      "  - Executed validation using Spirent traffic generators.",
+      "",
+      "Software Development Engineer Intern - Realty Experts Group",
+      "Mar 2024 - Dec 2024 | Remote",
+      "  - Developed backend services for a production web platform.",
+      "  - Containerized services using Docker.",
+      "  - Built CI/CD pipelines using GitHub Actions.",
+      "  - Reduced deployment time from about one hour to Git push-based releases.",
+      "  - Managed VPS deployments using Nginx and SSL termination.",
+    ].join("\n"),
+    "/home/sachin/projects/tinybroker.txt": [
+      "TinyBroker - High-Performance Publish/Subscribe Message Broker",
+      "",
+      "A Linux-based publish-subscribe message broker written in modern C++.",
+      "",
+      "Features",
+      "  - Topic-based subscriptions",
+      "  - Concurrent publishers and subscribers",
+      "  - TCP socket communication",
+      "  - Custom wire protocol",
+      "  - Event-driven Reactor architecture using epoll",
+      "  - Performance benchmarking framework",
+      "",
+      "Engineering Highlights",
+      "  - Started with thread-per-client architecture, then redesigned networking around Reactor.",
+      "  - Implemented scalable event-driven I/O using epoll.",
+      "  - Built benchmarking tools for throughput, latency, and fan-out analysis.",
+      "",
+      "Results",
+      "  - 8.5x throughput improvement: 14K to 119K messages/sec",
+      "  - 6x latency reduction",
+      "  - Scaled to 1,000 concurrent subscribers",
+      "  - Achieved 325K+ messages/sec fan-out throughput",
+      "",
+      "Repository: https://github.com/sachin3145/tinybroker",
+    ].join("\n"),
+    "/home/sachin/education.txt": [
+      "University School of Information, Communication & Technology (USICT)",
+      "Bachelor of Technology - Computer Science & Engineering",
+      "GPA: 9.15/10",
+      "2021 - 2025",
+    ].join("\n"),
+    "/home/sachin/connect.txt": [
+      "LinkedIn: https://linkedin.com/in/sachin3145",
+      "Email: sachiny8376@gmail.com",
+      "GitHub: https://github.com/sachin3145",
+    ].join("\n"),
+  };
 
+  const dirs = new Set(["/", "/home", "/home/sachin", "/home/sachin/projects"]);
+  const commandNames = [
+    "about", "banner", "cat", "cd", "clear", "contact", "cp", "curl", "date", "echo",
+    "education", "env", "exit", "experience", "find", "grep", "head", "help", "history",
+    "less", "ll", "ls", "man", "mkdir", "more", "neofetch", "open", "printf", "pwd",
+    "projects", "resume", "rm", "skills", "sudo", "tail", "touch", "tree", "uname",
+    "vim", "whoami",
+  ];
+  const aliases = {
+    "?": "help",
+    cls: "clear",
+    contact: "cat connect.txt",
+    about: "cat about.txt",
+    skills: "cat skills.txt",
+    experience: "cat experience.txt",
+    projects: "cat projects/tinybroker.txt",
+    education: "cat education.txt",
+    resume: "cat about.txt && cat experience.txt && cat projects/tinybroker.txt && cat skills.txt && cat education.txt && cat connect.txt",
+    ll: "ls -la",
+    more: "less",
+  };
 
-function print(text = "") {
-    const lines = text.split("\n");
+  let cwd = "/home/sachin";
+  let history = [];
+  let historyIndex = 0;
+  let lastOutput = "";
 
-    lines.forEach(line => {
-            const div = document.createElement("div");
-            div.textContent = line;
-            div.style.marginBottom = "6px";
-            output.appendChild(div);
-            });
+  function boot() {
+    print("Sachin Yadav terminal portfolio");
+    print("Type 'help' for commands. Try: ls, cat about.txt, grep Linux skills.txt, projects, contact");
+    print("");
+  }
 
-    terminal.scrollTop = terminal.scrollHeight;
-}
+  function escapeHtml(value) {
+    return value.replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      "\"": "&quot;",
+      "'": "&#39;",
+    }[char]));
+  }
 
-function printProject(project){
-    project.text.forEach(line => {
-                if (line === null) blankLine();
-                else print(line);
-                });
-    printLink(project.link.label, project.link.url);
-    blankLine();
-}
+  function linkify(value) {
+    return escapeHtml(value).replace(
+      /(https?:\/\/[^\s]+|[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,})/g,
+      (match) => {
+        const href = match.includes("@") && !match.startsWith("http") ? `mailto:${match}` : match;
+        return `<a href="${href}" target="_blank" rel="noopener noreferrer">${match}</a>`;
+      }
+    );
+  }
 
-function printContactInfo(info) {
-  info.forEach(({ key, value }) => {
-    const div = document.createElement("div");
+  function print(text = "", className = "") {
+    const line = document.createElement("div");
+    line.className = `line ${className}`.trim();
+    line.innerHTML = linkify(String(text));
+    output.appendChild(line);
+    window.scrollTo(0, document.body.scrollHeight);
+  }
 
-    // normal prefix text (not underlined)
-    const prefix = document.createElement("span");
-    prefix.textContent = `-> ${key}:    `;
+  function printBlock(text, className = "") {
+    String(text).split("\n").forEach((line) => print(line, className));
+  }
 
-    // clickable value only
-    const a = document.createElement("a");
-    a.textContent = value;
-    a.style.color = "inherit";
-    a.style.textDecoration = "underline";
-    a.style.cursor = "pointer";
+  function resolve(path = ".") {
+    if (!path || path === ".") return cwd;
+    const raw = path.startsWith("/") ? path : `${cwd}/${path}`;
+    const parts = [];
+    raw.split("/").forEach((part) => {
+      if (!part || part === ".") return;
+      if (part === "..") parts.pop();
+      else parts.push(part);
+    });
+    return `/${parts.join("/")}` || "/";
+  }
 
-    if (key === "Email") {
-      a.href = `mailto:${value}`;
+  function basename(path) {
+    return path === "/" ? "/" : path.split("/").filter(Boolean).pop();
+  }
+
+  function children(path, all = false) {
+    const prefix = path === "/" ? "/" : `${path}/`;
+    const names = new Set();
+
+    dirs.forEach((dir) => {
+      if (dir !== path && dir.startsWith(prefix)) {
+        const rest = dir.slice(prefix.length);
+        if (rest && !rest.includes("/")) names.add(`${rest}/`);
+      }
+    });
+
+    Object.keys(files).forEach((file) => {
+      if (file.startsWith(prefix)) {
+        const rest = file.slice(prefix.length);
+        if (rest && !rest.includes("/")) names.add(rest);
+      }
+    });
+
+    const visible = [...names].sort();
+    return all ? [".", "..", ...visible] : visible.filter((name) => !name.startsWith("."));
+  }
+
+  function statLine(path, name) {
+    const full = resolve(path === cwd ? name : `${path}/${name}`);
+    const isDir = name.endsWith("/") || dirs.has(full);
+    const size = isDir ? 4096 : (files[full] || "").length;
+    const mode = isDir ? "drwxr-xr-x" : "-rw-r--r--";
+    return `${mode} sachin sachin ${String(size).padStart(5, " ")} Jun 06 23:09 ${name}`;
+  }
+
+  function readFile(path) {
+    const full = resolve(path);
+    if (files[full] === undefined) throw new Error(`cat: ${path}: No such file`);
+    return files[full];
+  }
+
+  function commandHelp() {
+    return [
+      "Commands",
+      "  help, man           show help",
+      "  ls [-la], tree      list portfolio files",
+      "  cd, pwd             move around the fake filesystem",
+      "  cat, less, head     read sections",
+      "  grep PATTERN FILE   search text",
+      "  find [PATH]         list all files",
+      "  about, skills, experience, projects, education, contact, resume",
+      "  open contact|github|linkedin|email|tinybroker",
+      "  echo, printf, date, whoami, uname, env, history, clear",
+      "  sudo, touch, mkdir, cp, rm, curl are intentionally read-only",
+      "",
+      "Pipes",
+      "  cat skills.txt | grep Linux",
+      "  projects | head -20",
+      "",
+      "Keybinds",
+      "  Up/Down history, Tab complete, Ctrl+L clear, Ctrl+U clear input",
+      "  Ctrl+A/E line start/end, Ctrl+K delete to end, Ctrl+W delete word",
+      "  Ctrl+C cancel, Ctrl+D exit hint, Ctrl+R search history, Alt+B/F move by word",
+    ].join("\n");
+  }
+
+  function runBase(command, args, stdin) {
+    const all = args.includes("-a") || args.includes("-la") || args.includes("-al");
+    const long = args.includes("-l") || args.includes("-la") || args.includes("-al");
+    const cleanArgs = args.filter((arg) => !arg.startsWith("-"));
+
+    switch (command) {
+      case "banner":
+        return [
+          " ____             _     _         __   __        _            ",
+          "/ ___|  __ _  ___| |__ (_)_ __    \\ \\ / /_ _  __| | __ ___   __",
+          "\\___ \\ / _` |/ __| '_ \\| | '_ \\    \\ V / _` |/ _` |/ _` \\ \\ / /",
+          " ___) | (_| | (__| | | | | | | |    | | (_| | (_| | (_| |\\ V / ",
+          "|____/ \\__,_|\\___|_| |_|_|_| |_|    |_|\\__,_|\\__,_|\\__,_| \\_/  ",
+        ].join("\n");
+      case "help":
+      case "man":
+        return commandHelp();
+      case "pwd":
+        return cwd;
+      case "whoami":
+        return "sachin";
+      case "uname":
+        return "Linux portfolio 6.6.0-terminal #1 minimal-web x86_64 GNU/Linux";
+      case "neofetch":
+        return [
+          "       .--.        sachin@portfolio",
+          "      |o_o |       OS: Linux terminal portfolio",
+          "      |:_/ |       Host: plain HTML/CSS/JS",
+          "     //   \\ \\      Shell: portfolio-sh",
+          "    (|     | )     Focus: systems, Linux, networking",
+          "   /'\\_   _/`\\     Editor: C++, Python, Bash",
+          "   \\___)=(___/     Project: TinyBroker",
+        ].join("\n");
+      case "date":
+        return new Date().toString();
+      case "echo":
+        return args.join(" ");
+      case "printf":
+        return args.join(" ").replace(/\\n/g, "\n").replace(/\\t/g, "\t");
+      case "env":
+        return [
+          "USER=sachin",
+          "HOME=/home/sachin",
+          "SHELL=/bin/portfolio-sh",
+          "EDITOR=vim",
+          "LANG=en_US.UTF-8",
+          "PORTFOLIO_FOCUS=systems,linux,networking,reliability",
+        ].join("\n");
+      case "history":
+        return history.map((item, index) => `${String(index + 1).padStart(4, " ")}  ${item}`).join("\n");
+      case "clear":
+        output.innerHTML = "";
+        return "";
+      case "cd": {
+        const target = resolve(cleanArgs[0] || "/home/sachin");
+        if (!dirs.has(target)) throw new Error(`cd: ${cleanArgs[0] || ""}: No such directory`);
+        cwd = target;
+        document.querySelector(".prompt-path").textContent = `:${cwd.replace("/home/sachin", "~") || "/"}`;
+        return "";
+      }
+      case "ls": {
+        const target = resolve(cleanArgs[0] || cwd);
+        if (files[target] !== undefined) return basename(target);
+        if (!dirs.has(target)) throw new Error(`ls: ${cleanArgs[0] || target}: No such file or directory`);
+        const list = children(target, all);
+        return long ? list.map((name) => statLine(target, name)).join("\n") : list.join("  ");
+      }
+      case "tree":
+        return [
+          ".",
+          "|-- about.txt",
+          "|-- core.txt",
+          "|-- skills.txt",
+          "|-- experience.txt",
+          "|-- projects",
+          "|   `-- tinybroker.txt",
+          "|-- education.txt",
+          "`-- connect.txt",
+        ].join("\n");
+      case "cat":
+      case "less":
+      case "vim":
+        if (stdin && cleanArgs.length === 0) return stdin;
+        return cleanArgs.map(readFile).join("\n");
+      case "head": {
+        const count = args[0] === "-n" ? Number(args[1]) || 10 : 10;
+        const fileArg = args[0] === "-n" ? args[2] : cleanArgs[0];
+        const text = stdin || (fileArg ? readFile(fileArg) : "");
+        return text.split("\n").slice(0, count).join("\n");
+      }
+      case "tail": {
+        const count = args[0] === "-n" ? Number(args[1]) || 10 : 10;
+        const fileArg = args[0] === "-n" ? args[2] : cleanArgs[0];
+        const text = stdin || (fileArg ? readFile(fileArg) : "");
+        return text.split("\n").slice(-count).join("\n");
+      }
+      case "grep": {
+        const ignoreCase = args.includes("-i");
+        const numbered = args.includes("-n");
+        const filtered = args.filter((arg) => !arg.startsWith("-"));
+        const pattern = filtered[0];
+        const fileArg = filtered[1];
+        if (!pattern) throw new Error("grep: missing search pattern");
+        const text = stdin || (fileArg ? readFile(fileArg) : lastOutput);
+        const needle = ignoreCase ? pattern.toLowerCase() : pattern;
+        return text.split("\n").map((line, index) => ({ line, index }))
+          .filter(({ line }) => (ignoreCase ? line.toLowerCase() : line).includes(needle))
+          .map(({ line, index }) => numbered ? `${index + 1}:${line}` : line)
+          .join("\n");
+      }
+      case "find": {
+        const target = resolve(cleanArgs[0] || cwd);
+        return Object.keys(files)
+          .filter((file) => file.startsWith(target === "/" ? "/" : `${target}/`) || file === target)
+          .sort()
+          .map((file) => file.replace(cwd, "."))
+          .join("\n");
+      }
+      case "open": {
+        const links = {
+          contact: "mailto:sachiny8376@gmail.com",
+          email: "mailto:sachiny8376@gmail.com",
+          github: "https://github.com/sachin3145",
+          linkedin: "https://linkedin.com/in/sachin3145",
+          tinybroker: "https://github.com/sachin3145/tinybroker",
+        };
+        const key = cleanArgs[0];
+        if (!links[key]) throw new Error("open: choose contact, email, github, linkedin, or tinybroker");
+        window.open(links[key], "_blank", "noopener,noreferrer");
+        return `opened ${links[key]}`;
+      }
+      case "exit":
+        return "logout\nRefresh the page to start a new terminal session.";
+      case "sudo":
+        return "sachin is already trusted here.";
+      case "mkdir":
+      case "cp":
+      case "rm":
+      case "curl":
+      case "touch":
+        return `${command}: read-only portfolio filesystem`;
+      default:
+        throw new Error(`${command}: command not found`);
     }
-    else if (key === "Phone") {
-      const phoneNumber = value.replace(/\D/g, "");
-      a.href = `https://wa.me/${phoneNumber}`;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-    }
+  }
 
-    div.appendChild(prefix);
-    div.appendChild(a);
-    div.style.marginBottom = "6px";
-    output.appendChild(div);
+  function expandAlias(line) {
+    const [name, ...rest] = line.trim().split(/\s+/);
+    return aliases[name] ? `${aliases[name]} ${rest.join(" ")}`.trim() : line;
+  }
+
+  function run(line) {
+    const expanded = expandAlias(line);
+    const segments = expanded.split("&&").map((part) => part.trim()).filter(Boolean);
+    let finalText = "";
+
+    segments.forEach((segment) => {
+      let piped = "";
+      segment.split("|").map((part) => part.trim()).filter(Boolean).forEach((part) => {
+        const tokens = part.match(/"[^"]*"|'[^']*'|\S+/g) || [];
+        const command = tokens.shift();
+        const args = tokens.map((token) => token.replace(/^["']|["']$/g, ""));
+        piped = runBase(command, args, piped);
+      });
+      finalText = finalText ? `${finalText}\n${piped}` : piped;
+    });
+
+    lastOutput = finalText;
+    return finalText;
+  }
+
+  function submitLine(line) {
+    const value = line.trim();
+    print(`sachin@portfolio:${cwd.replace("/home/sachin", "~") || "/"}$ ${line}`, "command");
+    if (!value) return;
+    history.push(value);
+    historyIndex = history.length;
+    try {
+      const result = run(value);
+      if (result) printBlock(result);
+    } catch (error) {
+      print(error.message, "error");
+    }
+  }
+
+  function complete() {
+    const value = input.value;
+    const parts = value.split(/\s+/);
+    const current = parts[parts.length - 1] || "";
+    const fileOptions = [...Object.keys(files), ...dirs]
+      .map((path) => path.startsWith(cwd) ? path.slice(cwd.length + 1) : path)
+      .filter((path) => path && !path.includes("/"));
+    const options = parts.length === 1 ? commandNames : fileOptions;
+    const matches = options.filter((option) => option.startsWith(current));
+    if (matches.length === 1) {
+      parts[parts.length - 1] = matches[0];
+      input.value = `${parts.join(" ")}${parts.length === 1 ? " " : ""}`;
+    } else if (matches.length > 1) {
+      print(matches.join("  "), "dim");
+    }
+  }
+
+  document.querySelector("#prompt").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const line = input.value;
+    input.value = "";
+    submitLine(line);
   });
 
-  terminal.scrollTop = terminal.scrollHeight;
-}
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+      historyIndex = Math.max(0, historyIndex - 1);
+      input.value = history[historyIndex] || "";
+    } else if (event.key === "ArrowDown") {
+      event.preventDefault();
+      historyIndex = Math.min(history.length, historyIndex + 1);
+      input.value = history[historyIndex] || "";
+    } else if (event.key === "Tab") {
+      event.preventDefault();
+      complete();
+    } else if (event.ctrlKey && event.key.toLowerCase() === "l") {
+      event.preventDefault();
+      output.innerHTML = "";
+    } else if (event.ctrlKey && event.key.toLowerCase() === "u") {
+      event.preventDefault();
+      input.value = "";
+    } else if (event.ctrlKey && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      input.value = input.value.slice(0, input.selectionStart);
+    } else if (event.ctrlKey && event.key.toLowerCase() === "a") {
+      event.preventDefault();
+      input.setSelectionRange(0, 0);
+    } else if (event.ctrlKey && event.key.toLowerCase() === "e") {
+      event.preventDefault();
+      input.setSelectionRange(input.value.length, input.value.length);
+    } else if (event.ctrlKey && event.key.toLowerCase() === "w") {
+      event.preventDefault();
+      const before = input.value.slice(0, input.selectionStart).replace(/\s*\S+\s*$/, "");
+      const after = input.value.slice(input.selectionEnd);
+      input.value = before + after;
+      input.setSelectionRange(before.length, before.length);
+    } else if (event.ctrlKey && event.key.toLowerCase() === "d") {
+      event.preventDefault();
+      if (input.value) return;
+      print("logout", "command");
+    } else if (event.ctrlKey && event.key.toLowerCase() === "r") {
+      event.preventDefault();
+      const latest = [...history].reverse().find((item) => item.includes(input.value));
+      if (latest) input.value = latest;
+    } else if (event.ctrlKey && event.key.toLowerCase() === "c") {
+      event.preventDefault();
+      print("^C", "command");
+      input.value = "";
+    } else if (event.altKey && event.key.toLowerCase() === "b") {
+      event.preventDefault();
+      const left = input.value.slice(0, input.selectionStart);
+      const match = left.match(/\s*\S+\s*$/);
+      const position = match ? input.selectionStart - match[0].length : 0;
+      input.setSelectionRange(position, position);
+    } else if (event.altKey && event.key.toLowerCase() === "f") {
+      event.preventDefault();
+      const right = input.value.slice(input.selectionEnd);
+      const match = right.match(/^\s*\S+/);
+      const position = match ? input.selectionEnd + match[0].length : input.value.length;
+      input.setSelectionRange(position, position);
+    }
+  });
 
+  terminal.addEventListener("click", () => input.focus());
 
-function printLink(label, url) {
-    const div = document.createElement("div");
-
-    const a = document.createElement("a");
-    a.href = url;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    a.textContent = `${url.replace(/^https?:\/\//, "")}`;
-
-    /* terminal-style hyperlink */
-    a.style.color = "inherit";
-    a.style.textDecoration = "underline";
-    a.style.cursor = "pointer";
-
-    div.append(`${label}`)
-        div.appendChild(a);
-    div.style.marginBottom = "6px";
-    output.appendChild(div);
-
-    terminal.scrollTop = terminal.scrollHeight;
-}
-
-function clearScreen() {
-    output.innerHTML = "";
-}
-
-/* ================= RESUME DOWNLOAD ================= */
-
-function downloadResume() {
-    const link = document.createElement("a");
-    link.href = "assets/RESUME_SACHIN_YADAV.pdf";
-    link.download = "RESUME_SACHIN_YADAV.pdf";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-}
-
-/* ================= COMMANDS ================= */
-
-const commands = {
-help: [
-      "-> Available commands:",
-      " -  help:        show this help",
-      " -  whoami:      about me",
-      " -  skills:      technical skills",
-      " -  experience:  work experience",
-      " -  projects:    few projects",
-      " -  education:   education details",
-      " -  resume:      download resume (PDF)",
-      " -  socials:     social profiles & contact info",
-      " -  clear:       clear the screen",
-      null
-],
-
-whoami: [
-  "Sachin Yadav [R&D Engineer @ Tejas Networks]",
-  "I design and maintain resource-constrained, performance-critical C/C++ systems on embedded Linux.",
-  null
-],
-
-skills: [
-    "-> Systems & OS: C, C++, Embedded Linux, Linux system programming, processes, signals, IPC, daemons, service lifecycle",
-"-> Application Development: Python, JavaScript, Node.js, Express.js, REST APIs, React.js, Next.js",
-"-> Infrastructure & Tooling: Docker, Docker Compose, CI/CD (GitHub Actions), Nginx, VPS hosting, Git",
-"-> Data, Debugging & Utilities: MySQL, Linux CLI, Bash scripting, gdb, logging",
-null
-],
-
-experience: [
-"-> Tejas Networks — R&D Engineer [Gurugram, India] [July 2025 – Present]",
-
-" -  Design and implement performance-critical C/C++ components for GPON access network software on embedded Linux platforms.",
-" -  Develop new functionality and extend existing system modules within the access network stack.",
-" -  Debug and maintain Linux daemons, working with IPC mechanisms, process lifecycle, and service orchestration.",
-" -  Analyze runtime behavior and memory usage to improve reliability, stability, and fault recovery.",
-" -  Perform root-cause analysis of system-level issues using gdb and Linux logging tools.",
-null,
-"-> Tejas Networks — R&D Intern [Bengaluru, India]  [Jan 2025 – July 2025]",
-" -  Worked on telecom access network software and device-level system components.",
-" -  Automated network device test cases using Python and internal frameworks to improve coverage.",
-" -  Used Spirent traffic generators to validate behavior under load and fault scenarios.",
-" -  Built understanding of hardware–software interaction in telecom-grade systems.",
-null,
-"-> Realty Experts Group — SDE Intern [Remote] [Jan 2025 – July 2025]",
-" -  Developed and maintained backend services for a production web platform.",
-" -  Containerized services using Docker and automated deployments via CI/CD pipelines.",
-" -  Configured Nginx reverse proxy and SSL for secure service exposure on VPS infrastructure.",
-null
-],
-
-projects: [
-
-{
-text: [
-          "-> InLoop — Real-time Code Editor [Multiuser collaborative system]",
-      " -  Designed a real-time synchronization system enabling concurrent code editing using WebSockets.",
-      " -  Implemented server-side coordination logic using Node.js and Socket.IO.",
-      " -  Focused on state consistency, concurrency handling, and low-latency updates.",
-],
-    link: { label: " -  source: ", url: "https://github.com/sachin3145/realtime-code-editor" },
-},
-{
-text: [
-          "-> Simple File-Backed Entry Manager [Persistent storage system]",
-      " -  Built a file-backed C application with in-memory operations and persistence.",
-      " -  Abstracted stdio and POSIX file I/O behind a common interface.",
-      " -  Designed modular components for entry handling and logging.",
-],
-    link: { label: " -  source: ", url: "https://github.com/sachin3145/file-handling" },
-}
-],
-
-education: [
-    "-> USICT, GGSIPU | New Delhi | B.Tech (CSE) | CGPA: 9.15 | 2021–2025",
-    "-> Bloom Public School | New Delhi | Class XII | CBSE | 94.6% | 2020-2021",
-    "-> Bloom Public School | New Delhi | Class X   | CBSE | 95.2% | 2018-2019",
-    null
-],
-socials: {
-links: [
-{ label: "-> GitHub:   ",   url: "https://github.com/sachin3145" },
-{ label: "-> LinkedIn: ", url: "https://linkedin.com/in/sachin3145" },
-],
-
-contactInfo: [
-    {key: "Email", value: "sachiny8376@gmail.com"},
-    {key: "Phone", value: "+91 8376996179"}
-]
-}
-};
-
-/* ================= HISTORY ================= */
-
-let history = [];
-let historyIndex = 0;
-
-/* ================= TAB COMPLETION ================= */
-
-let tabState = {
-active: false,
-        prefix: "",
-        matches: [],
-        index: 0
-};
-
-/* ================= BOOT ================= */
-
-print("Welcome.");
-print("Type 'help' to list commands.");
-print("");
-
-/* ================= INPUT HANDLER ================= */
-
-input.addEventListener("keydown", (e) => {
-        const value = input.value.trim();
-
-        /* ENTER */
-        if (e.key === "Enter") {
-        print(`sachin@linux:~$ ${value}`);
-
-        if (value === "clear") {
-        clearScreen();
-        }
-        else if (value === "resume") {
-        print("Downloading resume...");
-        downloadResume();
-        }
-        else if (value === "socials") {
-        printContactInfo(commands.socials.contactInfo);
-        commands.socials.links.forEach(link =>
-                printLink(link.label, link.url)
-                );
-        blankLine();
-        }
-        else if (value === "projects"){
-            commands.projects.forEach(printProject);
-        }
-        else if (commands[value]) {
-        commands[value].forEach(line => {
-                if (line === null) blankLine();
-                else print(line);
-                });
-
-
-        }
-        else if (value !== "") {
-            print("command not found. try 'help'");
-        }
-
-
-        if (value !== "") {
-            history.push(value);
-            historyIndex = history.length;
-        }
-
-        input.value = "";
-        tabState.active = false
-        return;
-        }
-
-        /* CTRL + L */
-        if (e.ctrlKey && e.key.toLowerCase() === "l") {
-            e.preventDefault();
-            clearScreen();
-            return;
-        }
-
-        /* ARROW UP */
-        if (e.key === "ArrowUp") {
-            e.preventDefault();
-            if (historyIndex > 0) {
-                historyIndex--;
-                input.value = history[historyIndex];
-            }
-            return;
-        }
-
-        /* ARROW DOWN */
-        if (e.key === "ArrowDown") {
-            e.preventDefault();
-            if (historyIndex < history.length - 1) {
-                historyIndex++;
-                input.value = history[historyIndex];
-            } else {
-                historyIndex = history.length;
-                input.value = "";
-            }
-            return;
-        }
-
-        /* TAB COMPLETION */
-        if (e.key === "Tab") {
-            e.preventDefault();
-
-            if (!tabState.active) {
-                tabState.prefix = input.value;
-                tabState.matches = Object.keys(commands)
-                    .concat("resume", "clear")
-                    .filter(cmd => cmd.startsWith(tabState.prefix));
-                tabState.index = 0;
-                tabState.active = true;
-            }
-
-            if (tabState.matches.length === 0) return;
-
-            input.value = tabState.matches[tabState.index];
-            tabState.index =
-                (tabState.index + 1) % tabState.matches.length;
-
-            return;
-        }
-
-        /* RESET TAB STATE ON TYPING */
-        if (
-                e.key.length === 1 ||
-                e.key === "Backspace" ||
-                e.key === "Delete"
-           ) {
-            tabState.active = false;
-        }
-});
-
-/* KEEP FOCUS LIKE A TERMINAL */
-document.addEventListener("click", () => input.focus());
-input.addEventListener("input", () => {
-  input.value = input.value.toLowerCase();
-});
-
+  boot();
+}());
